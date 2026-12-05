@@ -29,7 +29,13 @@ jobs:
           echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
 
       - name: Build debug + release
-        run: gradle assembleDebug assembleRelease --no-daemon
+        run: |
+          # Maven Central kokhono 429 (Too Many Requests) dey, tai retry
+          for i in 1 2 3; do
+            gradle assembleDebug assembleRelease --no-daemon && exit 0
+            echo "Attempt $i failed, retrying in 30s..."; sleep 30
+          done
+          exit 1
 
       - name: Collect APKs
         run: |
