@@ -30,10 +30,12 @@ jobs:
 
       - name: Build debug + release
         run: |
-          # Maven Central kokhono 429 (Too Many Requests) dey, tai retry
+          # Shudhu network/download error hole retry (Maven Central kokhono 429 dey)
           for i in 1 2 3; do
-            gradle assembleDebug assembleRelease --no-daemon && exit 0
-            echo "Attempt $i failed, retrying in 30s..."; sleep 30
+            gradle assembleDebug assembleRelease --no-daemon 2>&1 | tee /tmp/build.log
+            [ "${PIPESTATUS[0]}" -eq 0 ] && exit 0
+            grep -qE "429|Could not (resolve|download|get resource)|timed out" /tmp/build.log || exit 1
+            echo "Network error, attempt $i failed. Retrying in 30s..."; sleep 30
           done
           exit 1
 
