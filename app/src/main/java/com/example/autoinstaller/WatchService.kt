@@ -14,16 +14,16 @@ class WatchService : Service() {
 
     private fun build(text: String): Notification {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("watch", "Update watcher", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel("watch", "আপডেট ওয়াচার", NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, "watch")
             .setSmallIcon(android.R.drawable.stat_notify_sync)
-            .setContentTitle("Auto Installer cholche").setContentText(text)
+            .setContentTitle("অটো ইন্সটলার চলছে").setContentText(text)
             .setContentIntent(open).setOngoing(true).build()
     }
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
-        val n = build("Shuru hocche...")
+        val n = build("শুরু হচ্ছে...")
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         else startForeground(1, n)
         if (!running) {

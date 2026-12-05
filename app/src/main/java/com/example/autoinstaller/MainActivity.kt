@@ -30,36 +30,36 @@ class MainActivity : Activity() {
         }
         fun btn(t: String, on: () -> Unit) = Button(this).apply { text = t; setOnClickListener { on() }; root.addView(this) }
 
-        val repo = field("GitHub repo (owner/name)", "repo")
-        val token = field("Token (private repo hole)", "token")
-        val port = field("Connect port (optional, auto khuje nibe)", "port", true)
+        val repo = field("GitHub রিপো (owner/name)", "repo")
+        val token = field("টোকেন (প্রাইভেট রিপো হলে)", "token")
+        val port = field("কানেক্ট পোর্ট (ঐচ্ছিক, অ্যাপ নিজে খুঁজে নেবে)", "port", true)
 
         fun saveAll() = p.edit().putString("repo", repo.text.toString().trim())
             .putString("token", token.text.toString().trim()).putString("port", port.text.toString().trim()).apply()
 
-        btn("1) Pair (code notification-e likhben)") {
+        btn("১) পেয়ার করুন (কোড নোটিফিকেশনে লিখুন)") {
             saveAll()
-            Notif.ask(this, "Wireless debugging > Pair with code kholen, tarpor ekhane code likhun")
-            status.text = "Notification-e code likhun"
+            Notif.ask(this, "Wireless debugging খুলে 'Pair with code' চাপুন, তারপর এখানে কোড লিখুন")
+            status.text = "নোটিফিকেশনে কোড লিখুন"
         }
-        btn("2) Watcher chalu (shob shomoy, ~60 sec)") {
+        btn("২) ওয়াচার চালু করুন (সবসময়, ~৬০ সেকেন্ড)") {
             saveAll()
             p.edit().putBoolean("watch", true).apply()
             startForegroundService(Intent(this, WatchService::class.java))
             val pm = getSystemService(PowerManager::class.java)
             if (!pm.isIgnoringBatteryOptimizations(packageName))
                 startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
-            status.text = "Watcher chalu"
+            status.text = "ওয়াচার চালু আছে"
         }
-        btn("Watcher bondho") {
+        btn("ওয়াচার বন্ধ করুন") {
             p.edit().putBoolean("watch", false).apply()
             stopService(Intent(this, WatchService::class.java))
-            status.text = "Watcher bondho"
+            status.text = "ওয়াচার বন্ধ হয়েছে"
         }
-        btn("Ekhoni check koro") {
+        btn("এখনই চেক করুন") {
             saveAll()
             WorkManager.getInstance(this).enqueue(OneTimeWorkRequestBuilder<UpdateWorker>().build())
-            status.text = "Checking..."
+            status.text = "চেক করা হচ্ছে..."
         }
         status = TextView(this).apply { text = p.getString("status", ""); root.addView(this) }
 
@@ -67,21 +67,21 @@ class MainActivity : Activity() {
         var res: BuildLog.Result? = null
         lateinit var logView: TextView
         fun copy(t: String?, label: String) {
-            if (t.isNullOrEmpty()) { Toast.makeText(this, "Age 'Build log anun' chapun", Toast.LENGTH_SHORT).show(); return }
+            if (t.isNullOrEmpty()) { Toast.makeText(this, "আগে 'বিল্ড লগ আনুন' চাপুন", Toast.LENGTH_SHORT).show(); return }
             getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(label, t))
-            Toast.makeText(this, "Copy hoyeche (${t.length} akkhor)", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "কপি হয়েছে (${t.length} অক্ষর)", Toast.LENGTH_SHORT).show()
         }
-        btn("Build log anun (shesh run fail hole)") {
+        btn("বিল্ড লগ আনুন (শেষ রান ব্যর্থ হলে)") {
             saveAll()
-            status.text = "Log namacche..."
+            status.text = "লগ নামানো হচ্ছে..."
             Thread {
                 val r = BuildLog.fetch(this)
                 res = r
                 runOnUiThread { status.text = r.info; logView.text = r.errors }
             }.start()
         }
-        btn("Copy: error ongsho") { copy(res?.errors, "build errors") }
-        btn("Copy: poora log") { copy(res?.full, "build log") }
+        btn("কপি: এরর অংশ") { copy(res?.errors, "build errors") }
+        btn("কপি: পুরো লগ") { copy(res?.full, "build log") }
         logView = TextView(this).apply { setTextIsSelectable(true); textSize = 11f; root.addView(this) }
         setContentView(ScrollView(this).apply { addView(root) })
     }

@@ -13,20 +13,20 @@ object BuildLog {
         val p = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
         val repo = p.getString("repo", "") ?: ""
         val token = p.getString("token", "") ?: ""
-        if (repo.isEmpty()) return Result("Repo dewa hoyni")
-        if (token.isEmpty()) return Result("Log namate token lagbe (Actions: Read permission shoho)")
+        if (repo.isEmpty()) return Result("রিপো দেওয়া হয়নি")
+        if (token.isEmpty()) return Result("লগ নামাতে টোকেন লাগবে (Actions: Read অনুমতিসহ)")
         return try {
             val runs = JSONObject(
                 Updater.open("https://api.github.com/repos/$repo/actions/runs?per_page=1", token, false)
                     .inputStream.bufferedReader().readText()
             ).getJSONArray("workflow_runs")
-            if (runs.length() == 0) return Result("Kono run nai")
+            if (runs.length() == 0) return Result("কোনো রান নেই")
             val run = runs.getJSONObject(0)
             val status = run.getString("status")
             val concl = run.optString("conclusion", "")
-            val head = "Run #${run.getInt("run_number")} • ${run.getString("head_sha").take(7)} • $status $concl"
-            if (status != "completed") return Result("$head — build ekhono cholche")
-            if (concl != "failure") return Result("$head — build fail hoyni")
+            val head = "রান #${run.getInt("run_number")} • ${run.getString("head_sha").take(7)} • $status $concl"
+            if (status != "completed") return Result("$head — বিল্ড এখনো চলছে")
+            if (concl != "failure") return Result("$head — বিল্ড ব্যর্থ হয়নি")
 
             val c = Updater.open("https://api.github.com/repos/$repo/actions/runs/${run.getLong("id")}/logs", token, false)
             val zip = if (c.responseCode in 301..308)
@@ -47,7 +47,7 @@ object BuildLog {
             val ts = Regex("(?m)^\\uFEFF?\\d{4}-\\d{2}-\\d{2}T[\\d:.]+Z ")
             val full = use.joinToString("\n") { "===== ${it.first} =====\n" + it.second.replace(ts, "") }
             Result(head, extractErrors(full), full.takeLast(500_000))
-        } catch (e: Exception) { Result("Error: ${e.message}") }
+        } catch (e: Exception) { Result("ত্রুটি: ${e.message}") }
     }
 
     private fun extractErrors(full: String): String {

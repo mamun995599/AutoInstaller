@@ -27,27 +27,27 @@ object Updater {
         val p = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
         val repo = p.getString("repo", "") ?: ""
         val token = p.getString("token", "") ?: ""
-        if (repo.isEmpty()) return save(p, "Repo dewa hoyni")
+        if (repo.isEmpty()) return save(p, "রিপো দেওয়া হয়নি")
         return try {
             val c = open("https://api.github.com/repos/$repo/releases/tags/latest-debug", token, false)
             // ETag: kichu change na hole 304 ashe, ar GitHub rate limit-e gona hoy na
             p.getString("etag", "")?.takeIf { it.isNotEmpty() }?.let { c.setRequestProperty("If-None-Match", it) }
             when (c.responseCode) {
-                304 -> return save(p, "Up to date (${p.getString("last", "")})")
-                404 -> return save(p, "latest-debug release ekhono nai")
-                !in 200..299 -> return save(p, "GitHub error ${c.responseCode}")
+                304 -> return save(p, "আপ-টু-ডেট (${p.getString("last", "")})")
+                404 -> return save(p, "latest-debug রিলিজ এখনো নেই")
+                !in 200..299 -> return save(p, "GitHub ত্রুটি ${c.responseCode}")
             }
             val etag = c.getHeaderField("ETag") ?: ""
             val rel = JSONObject(c.inputStream.bufferedReader().readText())
             val sha = rel.getString("name")
             if (sha == p.getString("last", "")) {
                 p.edit().putString("etag", etag).apply()
-                return save(p, "Up to date ($sha)")
+                return save(p, "আপ-টু-ডেট ($sha)")
             }
             // Notun build: age port pai kina dekhi (Wireless debugging off thakle download-i korbo na)
             val port = Mdns.find(ctx, "_adb-tls-connect._tcp.", 4000)
                 ?: p.getString("port", "")?.toIntOrNull()
-                ?: return save(p, "Notun build ($sha), kintu Wireless debugging port paoa jayni")
+                ?: return save(p, "নতুন বিল্ড ($sha) আছে, কিন্তু Wireless debugging-এর পোর্ট পাওয়া যায়নি")
             val assetUrl = rel.getJSONArray("assets").getJSONObject(0).getString("url")
             val f = File(ctx.cacheDir, "update.apk")
             val d = open(assetUrl, token, true)
@@ -59,9 +59,9 @@ object Updater {
             if (out.contains("Success")) {
                 // etag shudhu success-er por save, nahole poroborti poll-e retry hobe na
                 p.edit().putString("last", sha).putString("etag", etag).apply()
-                save(p, "Installed $sha")
-            } else save(p, "Install failed: $out")
-        } catch (e: Exception) { save(p, "Error: ${e.message}") }
+                save(p, "ইন্সটল হয়েছে $sha")
+            } else save(p, "ইন্সটল ব্যর্থ: $out")
+        } catch (e: Exception) { save(p, "ত্রুটি: ${e.message}") }
     }
 
     private fun save(p: SharedPreferences, s: String): String {
